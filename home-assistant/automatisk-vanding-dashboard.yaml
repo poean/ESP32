@@ -1,0 +1,36 @@
+title: Automatisk vanding
+views:
+  - title: Vanding
+    path: vanding
+    icon: mdi:watering-can
+    cards:
+      - type: entities
+        title: Styring
+        show_header_toggle: false
+        entities:
+          - entity: sensor.automatisk_vanding_jordfugtighed
+            name: Jordfugtighed
+          - entity: number.automatisk_vanding_vandingsgraense
+            name: Vandingsgrænse
+          - entity: switch.automatisk_vanding_automatisk_vanding
+            name: Automatisk vanding
+          - entity: button.automatisk_vanding_vand_nu
+            name: Vand nu
+          - entity: binary_sensor.automatisk_vanding_pumpe_aktiv
+            name: Pumpe aktiv
+      - type: gauge
+        entity: sensor.automatisk_vanding_jordfugtighed
+        name: Jordfugtighed
+        min: 0
+        max: 100
+        severity:
+          red: 0
+          yellow: 25
+          green: 45
+      - type: history-graph
+        title: Jordfugtighed — seneste 48 timer
+        hours_to_show: 48
+        refresh_interval: 60
+        entities:
+          - entity: sensor.automatisk_vanding_jordfugtighed
+            name: Jordfugtighed
