@@ -1,0 +1,63 @@
+substitutions:
+  device_name: esp32-miljosensor
+  friendly_name: ESP32 Miljøsensor
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${friendly_name} nød-adgangspunkt"
+
+captive_portal:
+
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  scan: true
+
+sensor:
+  - platform: bme280_i2c
+    temperature:
+      name: "Temperatur"
+      id: temperatur
+      device_class: temperature
+      state_class: measurement
+    pressure:
+      name: "Lufttryk"
+      id: lufttryk
+      device_class: atmospheric_pressure
+      state_class: measurement
+    humidity:
+      name: "Luftfugtighed"
+      id: luftfugtighed
+      device_class: humidity
+      state_class: measurement
+    address: 0x76
+    update_interval: 60s
+
+binary_sensor:
+  - platform: status
+    name: "Status"
+
+button:
+  - platform: restart
+    name: "Genstart"
