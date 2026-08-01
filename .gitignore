@@ -1,0 +1,10 @@
+# ESPHome secrets and generated files
+firmware/secrets.yaml
+firmware/.esphome/
+firmware/.pioenvs/
+firmware/.piolibdeps/
+
+# Editors and OS
+.vscode/
+.DS_Store
+Thumbs.db
