@@ -1,0 +1,48 @@
+title: Miljøsensor
+views:
+  - title: Oversigt
+    path: oversigt
+    icon: mdi:home-thermometer
+    cards:
+      - type: entities
+        title: Aktuelle målinger
+        show_header_toggle: false
+        entities:
+          - entity: sensor.esp32_miljosensor_temperatur
+            name: Temperatur
+          - entity: sensor.esp32_miljosensor_luftfugtighed
+            name: Luftfugtighed
+          - entity: sensor.esp32_miljosensor_lufttryk
+            name: Lufttryk
+          - entity: binary_sensor.esp32_miljosensor_status
+            name: ESP32 online
+      - type: history-graph
+        title: Målinger — seneste 24 timer
+        hours_to_show: 24
+        refresh_interval: 60
+        entities:
+          - entity: sensor.esp32_miljosensor_temperatur
+            name: Temperatur
+          - entity: sensor.esp32_miljosensor_luftfugtighed
+            name: Luftfugtighed
+          - entity: sensor.esp32_miljosensor_lufttryk
+            name: Lufttryk
+      - type: gauge
+        entity: sensor.esp32_miljosensor_luftfugtighed
+        name: Luftfugtighed
+        min: 0
+        max: 100
+        severity:
+          green: 35
+          yellow: 60
+          red: 75
+      - type: gauge
+        entity: sensor.esp32_miljosensor_temperatur
+        name: Temperatur
+        min: 0
+        max: 40
+        severity:
+          blue: 0
+          green: 18
+          yellow: 25
+          red: 30
