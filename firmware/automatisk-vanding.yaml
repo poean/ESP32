@@ -1,0 +1,113 @@
+substitutions:
+  device_name: automatisk-vanding
+  friendly_name: Automatisk vanding
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${friendly_name} nød-adgangspunkt"
+
+captive_portal:
+
+# Analog jordfugtighedssensor. Kalibrér værdierne efter din sensor og jordtype.
+sensor:
+  - platform: adc
+    pin: GPIO34
+    id: jordfugtighed
+    name: "Jordfugtighed"
+    unit_of_measurement: "%"
+    device_class: moisture
+    state_class: measurement
+    accuracy_decimals: 0
+    attenuation: auto
+    update_interval: 60s
+    filters:
+      # Eksempel: 3,10 V i tør jord = 0 %, 1,20 V i våd jord = 100 %.
+      - calibrate_linear:
+          - 3.10 -> 0.0
+          - 1.20 -> 100.0
+      - clamp:
+          min_value: 0
+          max_value: 100
+
+number:
+  - platform: template
+    id: vanding_graense
+    name: "Vandingsgrænse"
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 35
+    optimistic: true
+    restore_value: true
+
+switch:
+  # De fleste relæmoduler er aktive lave. Sæt inverted til false, hvis dit relæ tænder omvendt.
+  - platform: gpio
+    id: pumpe
+    pin:
+      number: GPIO26
+      inverted: true
+    internal: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    id: vanding_automatik
+    name: "Automatisk vanding"
+    icon: mdi:water-sync
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+script:
+  - id: vand_plante
+    mode: single
+    then:
+      - switch.turn_on: pumpe
+      - delay: 8s
+      - switch.turn_off: pumpe
+
+button:
+  - platform: template
+    name: "Vand nu"
+    icon: mdi:watering-can
+    on_press:
+      - script.execute: vand_plante
+  - platform: restart
+    name: "Genstart"
+
+binary_sensor:
+  - platform: template
+    name: "Pumpe aktiv"
+    lambda: return id(pumpe).state;
+
+# Kontrollerer hvert 10. minut. En aktivering kører højst pumpen i 8 sekunder.
+interval:
+  - interval: 10min
+    then:
+      - if:
+          condition:
+            and:
+              - switch.is_on: vanding_automatik
+              - lambda: return id(jordfugtighed).state < id(vanding_graense).state;
+          then:
+            - script.execute: vand_plante
